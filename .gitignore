@@ -1,0 +1,23 @@
+# Environment and secrets
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# JavaScript
+node_modules/
+frontend/dist/
+
+# Uploaded and generated files
+backend/tmp/
+*.log
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
