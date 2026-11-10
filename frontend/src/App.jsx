@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-
-import { getHealth } from "./api.js";
-
+import { getHealth, submitTextAgreement } from "./api.js";
 
 const categories = [
   "Payments",
@@ -12,11 +10,35 @@ const categories = [
   "Data usage",
   "Important restrictions",
 ];
-
+const languageNames = {
+  en: "English",
+  fr: "French",
+  ar: "Arabic",
+};
 
 export default function App() {
   const [apiState, setApiState] = useState("checking");
+  const [agreementText, setAgreementText] = useState("");
+  const [submissionResult, setSubmissionResult] = useState(null);
+  const [submissionError, setSubmissionError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  async function handleTextSubmit(event) {
+    event.preventDefault();
+
+    setIsSubmitting(true);
+    setSubmissionResult(null);
+    setSubmissionError("");
+
+    try {
+      const result = await submitTextAgreement(agreementText);
+      setSubmissionResult(result);
+    } catch (error) {
+      setSubmissionError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
   useEffect(() => {
     let active = true;
 
@@ -39,8 +61,8 @@ export default function App() {
         <p className="eyebrow">Capstone project</p>
         <h1>Understand the agreement before you accept it.</h1>
         <p className="intro">
-          ClearTerms will turn English, French, and Arabic agreements into a structured explanation
-          supported by the original clauses.
+          ClearTerms will turn English, French, and Arabic agreements into a
+          structured explanation supported by the original clauses.
         </p>
       </header>
 
@@ -49,8 +71,8 @@ export default function App() {
           <p className="step">Current milestone</p>
           <h2 id="status-heading">Architecture and project setup</h2>
           <p>
-            The client and API foundations are ready. Document upload and analysis are implemented
-            in the next milestones.
+            The client and API foundations are ready. Document upload and
+            analysis are implemented in the next milestones.
           </p>
         </div>
         <div className="status-stack">
@@ -64,7 +86,56 @@ export default function App() {
           </span>
         </div>
       </section>
+      <section className="input-panel" aria-labelledby="text-input-heading">
+        <div>
+          <p className="step">Analyze pasted text</p>
+          <h2 id="text-input-heading">Paste your agreement</h2>
+          <p>
+            Enter agreement text in English, French, or Arabic. ClearTerms will
+            validate the text and detect its language.
+          </p>
+        </div>
 
+        <form className="text-form" onSubmit={handleTextSubmit}>
+          <label htmlFor="agreement-text">Agreement text</label>
+
+          <textarea
+            id="agreement-text"
+            dir="auto"
+            value={agreementText}
+            onChange={(event) => setAgreementText(event.target.value)}
+            minLength={50}
+            maxLength={200000}
+            placeholder="Paste at least 50 characters from an agreement..."
+            required
+          />
+
+          <div className="input-actions">
+            <span>{agreementText.trim().length} characters — minimum 50</span>
+
+            <button
+              type="submit"
+              disabled={isSubmitting || agreementText.trim().length < 50}
+            >
+              {isSubmitting ? "Checking..." : "Check agreement"}
+            </button>
+          </div>
+        </form>
+
+        {submissionError && (
+          <p className="feedback feedback--error" role="alert">
+            {submissionError}
+          </p>
+        )}
+
+        {submissionResult && (
+          <p className="feedback feedback--success" role="status">
+            Language detected:{" "}
+            <strong>{languageNames[submissionResult.detected_language]}</strong>
+            . Accepted {submissionResult.character_count} characters.
+          </p>
+        )}
+      </section>
       <section aria-labelledby="categories-heading">
         <h2 id="categories-heading">Planned agreement summary</h2>
         <div className="category-grid">
@@ -78,9 +149,9 @@ export default function App() {
       </section>
 
       <p className="notice">
-        ClearTerms provides agreement information and does not provide legal advice.
+        ClearTerms provides agreement information and does not provide legal
+        advice.
       </p>
     </main>
   );
 }
-

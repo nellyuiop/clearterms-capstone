@@ -1,5 +1,5 @@
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
-
+const apiBaseUrl =
+  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api";
 
 export async function getHealth() {
   const response = await fetch(`${apiBaseUrl}/health`, {
@@ -13,3 +13,26 @@ export async function getHealth() {
   return response.json();
 }
 
+export async function submitTextAgreement(text) {
+  const response = await fetch(`${apiBaseUrl}/agreements/text`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ text }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const message =
+      typeof data.detail === "string"
+        ? data.detail
+        : "The agreement text could not be submitted.";
+
+    throw new Error(message);
+  }
+
+  return data;
+}
