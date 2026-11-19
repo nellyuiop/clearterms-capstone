@@ -15,3 +15,10 @@ class TextSubmissionResponse(BaseModel):
     source_type: Literal["pasted_text"] = "pasted_text"
     detected_language: SupportedLanguage
     character_count: int = Field(ge=50)
+    # Describes the result returned after a PDF or DOCX is uploaded and read.
+class DocumentSubmissionResponse(BaseModel):
+    source_type: Literal["uploaded_file"] = "uploaded_file"
+    filename: str
+    file_type: Literal["pdf", "docx"]
+    detected_language: SupportedLanguage
+    character_count: int = Field(ge=50)

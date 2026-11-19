@@ -1,8 +1,16 @@
-from fastapi import APIRouter, HTTPException
+from pathlib import Path
+
+from fastapi import APIRouter, File, HTTPException, UploadFile
 
 from app.models.submission import (
+    DocumentSubmissionResponse,
     TextSubmissionRequest,
     TextSubmissionResponse,
+)
+from app.services.document_extraction import (
+    DocumentExtractionError,
+    extract_docx_text,
+    extract_pdf_text,
 )
 from app.services.language_detection import (
     UnsupportedLanguageError,
@@ -12,7 +20,10 @@ from app.services.language_detection import (
 
 router = APIRouter(prefix="/agreements", tags=["agreements"])
 
-#The frontend sends text using POST.
+MAX_FILE_SIZE = 10 * 1024 * 1024
+MAX_TEXT_LENGTH = 200_000
+
+
 @router.post("/text", response_model=TextSubmissionResponse)
 def submit_text_agreement(
     submission: TextSubmissionRequest,
@@ -26,4 +37,69 @@ def submit_text_agreement(
         detected_language=language,
         character_count=len(submission.text),
     )
-#Pydantic validates its length.The service detects its language. An unsupported or undetectable language returns HTTP 422. Valid text returns the language and character count. POST /api/agreements/text
+
+
+@router.post("/upload", response_model=DocumentSubmissionResponse)
+async def upload_agreement(
+    file: UploadFile = File(...),
+) -> DocumentSubmissionResponse:
+    filename = file.filename or ""
+    file_extension = Path(filename).suffix.lower()
+
+    if file_extension not in {".pdf", ".docx"}:
+        raise HTTPException(
+            status_code=415,
+            detail="Only PDF and DOCX files are supported.",
+        )
+
+    file_content = await file.read(MAX_FILE_SIZE + 1)
+    await file.close()
+
+    if not file_content:
+        raise HTTPException(
+            status_code=422,
+            detail="The uploaded file is empty.",
+        )
+
+    if len(file_content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="The uploaded file must not exceed 10 MB.",
+        )
+
+    try:
+        if file_extension == ".pdf":
+            extracted_text = extract_pdf_text(file_content)
+            file_type = "pdf"
+        else:
+            extracted_text = extract_docx_text(file_content)
+            file_type = "docx"
+    except DocumentExtractionError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    if len(extracted_text) < 50:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "The document does not contain enough machine-readable text. "
+                "Scanned documents are not supported yet."
+            ),
+        )
+
+    if len(extracted_text) > MAX_TEXT_LENGTH:
+        raise HTTPException(
+            status_code=413,
+            detail="The extracted document text exceeds 200,000 characters.",
+        )
+
+    try:
+        language = detect_supported_language(extracted_text)
+    except UnsupportedLanguageError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    return DocumentSubmissionResponse(
+        filename=filename,
+        file_type=file_type,
+        detected_language=language,
+        character_count=len(extracted_text),
+    )
