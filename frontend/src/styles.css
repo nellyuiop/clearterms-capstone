@@ -216,7 +216,37 @@ h1 {
   border-color: #287a59;
   outline: 3px solid rgba(40, 122, 89, 0.15);
 }
+.text-form input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #aab8b2;
+  border-radius: 12px;
+  background: #fbfdfc;
+  color: #18231f;
+  font: inherit;
+}
 
+.text-form input[type="file"]:focus {
+  border-color: #287a59;
+  outline: 3px solid rgba(40, 122, 89, 0.15);
+}
+
+.text-form input[type="file"]::file-selector-button {
+  margin-right: 1rem;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: #e4f1eb;
+  color: #155c3d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-form input[type="file"]::file-selector-button:hover {
+  background: #d3e8de;
+}
 .input-actions {
   display: flex;
   align-items: center;

@@ -36,3 +36,28 @@ export async function submitTextAgreement(text) {
 
   return data;
 }
+export async function uploadAgreement(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${apiBaseUrl}/agreements/upload`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+    },
+    body: formData,
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const message =
+      typeof data.detail === "string"
+        ? data.detail
+        : "The document could not be uploaded.";
+
+    throw new Error(message);
+  }
+
+  return data;
+}
