@@ -29,6 +29,8 @@ class Clause(BaseModel):
     clause_id: str
     order: int = Field(ge=0)
     text: str = Field(min_length=1)
+    start_character: int | None = Field(default=None, ge=0)
+    end_character: int | None = Field(default=None, ge=1)
     page_number: int | None = Field(default=None, ge=1)
     section_title: str | None = None
 

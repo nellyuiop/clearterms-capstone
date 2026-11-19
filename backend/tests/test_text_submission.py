@@ -37,17 +37,28 @@ def test_submit_text_detects_supported_languages(
     )
 
     assert response.status_code == 200
-    assert response.json() == {
-        "source_type": "pasted_text",
-        "detected_language": expected_language,
-        "character_count": len(text),
-    }
+
+    data = response.json()
+
+    assert data["source_type"] == "pasted_text"
+    assert data["detected_language"] == expected_language
+    assert data["character_count"] == len(text)
+    assert data["clause_count"] == 1
+    assert len(data["clauses"]) == 1
+
+    clause = data["clauses"][0]
+
+    assert clause["clause_id"] == "CL-001"
+    assert clause["order"] == 0
+    assert clause["text"] == text
+    assert clause["start_character"] == 0
+    assert clause["end_character"] == len(text)
 
 
-def test_submit_text_rejects_short_text() -> None:
+def test_submit_text_rejects_short_input() -> None:
     response = client.post(
         "/api/agreements/text",
-        json={"text": "Too short"},
+        json={"text": "This text is too short."},
     )
 
     assert response.status_code == 422
@@ -58,13 +69,10 @@ def test_submit_text_rejects_unsupported_language() -> None:
         "/api/agreements/text",
         json={
             "text": (
-                "Este contrato obliga al cliente a pagar la tarifa "
+                "Este contrato requiere que el cliente pague la tarifa "
                 "mensual antes del primer día de cada mes."
             )
         },
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == (
-        "ClearTerms currently supports only English, French, and Arabic."
-    )

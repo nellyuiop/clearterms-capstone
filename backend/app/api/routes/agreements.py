@@ -7,6 +7,7 @@ from app.models.submission import (
     TextSubmissionRequest,
     TextSubmissionResponse,
 )
+from app.services.clause_segmentation import segment_clauses
 from app.services.document_extraction import (
     DocumentExtractionError,
     extract_docx_text,
@@ -33,9 +34,13 @@ def submit_text_agreement(
     except UnsupportedLanguageError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
+    clauses = segment_clauses(submission.text)
+
     return TextSubmissionResponse(
         detected_language=language,
         character_count=len(submission.text),
+        clause_count=len(clauses),
+        clauses=clauses,
     )
 
 
@@ -97,9 +102,13 @@ async def upload_agreement(
     except UnsupportedLanguageError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
+    clauses = segment_clauses(extracted_text)
+
     return DocumentSubmissionResponse(
         filename=filename,
         file_type=file_type,
         detected_language=language,
         character_count=len(extracted_text),
+        clause_count=len(clauses),
+        clauses=clauses,
     )

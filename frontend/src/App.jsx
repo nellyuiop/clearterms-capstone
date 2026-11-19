@@ -173,8 +173,9 @@ export default function App() {
           <p className="feedback feedback--success" role="status">
             <strong>{uploadResult.filename}</strong> was accepted. Language:{" "}
             <strong>{languageNames[uploadResult.detected_language]}</strong>.
-            Extracted {uploadResult.character_count} characters from the{" "}
-            {uploadResult.file_type.toUpperCase()} file.
+            Extracted {uploadResult.character_count} characters and divided the{" "}
+            {uploadResult.file_type.toUpperCase()} document into{" "}
+            {uploadResult.clause_count} traceable clauses.
           </p>
         )}
       </section>
@@ -225,7 +226,8 @@ export default function App() {
           <p className="feedback feedback--success" role="status">
             Language detected:{" "}
             <strong>{languageNames[submissionResult.detected_language]}</strong>
-            . Accepted {submissionResult.character_count} characters.
+            . Accepted {submissionResult.character_count} characters and created{" "}
+            {submissionResult.clause_count} traceable clauses.
           </p>
         )}
       </section>
