@@ -6,6 +6,7 @@ from app.models.analysis import (
     SummaryItem,
 )
 from app.services.analysis_concepts import AGREEMENT_CONCEPTS
+from app.services.analysis_localization import get_localized_explanation
 from app.services.analysis_validation import validate_analysis
 
 
@@ -29,25 +30,21 @@ def analyze_clauses(
             ):
                 evidence_clause_ids.append(clause.clause_id)
 
-        if evidence_clause_ids:
-            explanation = (
-                f"This agreement contains language related to "
-                f"{concept['label'].lower()}. Review the linked clause(s) "
-                f"for the exact terms and conditions."
-            )
-            certainty = Certainty.CONFIRMED
-        else:
-            explanation = (
-                f"No clear statement about {concept['label'].lower()} "
-                "was found in the extracted clauses."
-            )
-            certainty = Certainty.NOT_CLEARLY_STATED
+        has_evidence = bool(evidence_clause_ids)
 
         summary_items.append(
             SummaryItem(
                 category=category,
-                explanation=explanation,
-                certainty=certainty,
+                explanation=get_localized_explanation(
+                    category=category,
+                    language=language,
+                    has_evidence=has_evidence,
+                ),
+                certainty=(
+                    Certainty.CONFIRMED
+                    if has_evidence
+                    else Certainty.NOT_CLEARLY_STATED
+                ),
                 evidence_clause_ids=evidence_clause_ids,
             )
         )
