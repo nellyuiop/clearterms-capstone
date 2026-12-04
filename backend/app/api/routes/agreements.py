@@ -7,6 +7,7 @@ from app.models.submission import (
     TextSubmissionRequest,
     TextSubmissionResponse,
 )
+from app.services.analysis_validation import validate_analysis
 from app.services.clause_segmentation import segment_clauses
 from app.services.document_extraction import (
     DocumentExtractionError,
@@ -17,6 +18,7 @@ from app.services.language_detection import (
     UnsupportedLanguageError,
     detect_supported_language,
 )
+from app.services.mock_analysis import analyze_clauses
 
 
 router = APIRouter(prefix="/agreements", tags=["agreements"])
@@ -32,15 +34,21 @@ def submit_text_agreement(
     try:
         language = detect_supported_language(submission.text)
     except UnsupportedLanguageError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
 
     clauses = segment_clauses(submission.text)
+    analysis = analyze_clauses(clauses, language)
+    validate_analysis(analysis)
 
     return TextSubmissionResponse(
         detected_language=language,
         character_count=len(submission.text),
         clause_count=len(clauses),
         clauses=clauses,
+        analysis=analysis,
     )
 
 
@@ -80,7 +88,10 @@ async def upload_agreement(
             extracted_text = extract_docx_text(file_content)
             file_type = "docx"
     except DocumentExtractionError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
 
     if len(extracted_text) < 50:
         raise HTTPException(
@@ -100,9 +111,14 @@ async def upload_agreement(
     try:
         language = detect_supported_language(extracted_text)
     except UnsupportedLanguageError as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
 
     clauses = segment_clauses(extracted_text)
+    analysis = analyze_clauses(clauses, language)
+    validate_analysis(analysis)
 
     return DocumentSubmissionResponse(
         filename=filename,
@@ -111,4 +127,5 @@ async def upload_agreement(
         character_count=len(extracted_text),
         clause_count=len(clauses),
         clauses=clauses,
+        analysis=analysis,
     )
