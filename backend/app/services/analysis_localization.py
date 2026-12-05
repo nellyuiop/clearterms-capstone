@@ -12,13 +12,15 @@ CATEGORY_LABELS = {
         AnalysisCategory.RESTRICTIONS: "important restrictions",
     },
     SupportedLanguage.FRENCH: {
-        AnalysisCategory.PAYMENTS: "paiements",
-        AnalysisCategory.OBLIGATIONS: "obligations",
-        AnalysisCategory.DEADLINES: "délais",
-        AnalysisCategory.AUTOMATIC_RENEWALS: "renouvellements automatiques",
-        AnalysisCategory.CANCELLATION: "résiliation",
-        AnalysisCategory.DATA_USAGE: "utilisation des données",
-        AnalysisCategory.RESTRICTIONS: "restrictions importantes",
+        AnalysisCategory.PAYMENTS: "les paiements",
+        AnalysisCategory.OBLIGATIONS: "les obligations",
+        AnalysisCategory.DEADLINES: "les délais",
+        AnalysisCategory.AUTOMATIC_RENEWALS: (
+            "les renouvellements automatiques"
+        ),
+        AnalysisCategory.CANCELLATION: "la résiliation",
+        AnalysisCategory.DATA_USAGE: "l'utilisation des données",
+        AnalysisCategory.RESTRICTIONS: "les restrictions importantes",
     },
     SupportedLanguage.ARABIC: {
         AnalysisCategory.PAYMENTS: "المدفوعات",
@@ -32,6 +34,130 @@ CATEGORY_LABELS = {
 }
 
 
+LOCALIZED_SIGNALS = {
+    SupportedLanguage.FRENCH: {
+        AnalysisCategory.PAYMENTS: [
+            "payer",
+            "paiement",
+            "frais",
+            "prix",
+            "remboursement",
+            "facture",
+        ],
+        AnalysisCategory.OBLIGATIONS: [
+            "doit",
+            "devra",
+            "obligation",
+            "responsable",
+            "requis",
+        ],
+        AnalysisCategory.DEADLINES: [
+            "délai",
+            "jours",
+            "mois",
+            "avant",
+            "après",
+            "date limite",
+        ],
+        AnalysisCategory.AUTOMATIC_RENEWALS: [
+            "renouvellement",
+            "renouvelé",
+            "renouvelle",
+            "automatiquement",
+            "abonnement",
+        ],
+        AnalysisCategory.CANCELLATION: [
+            "résiliation",
+            "résilier",
+            "annuler",
+            "annulation",
+            "mettre fin",
+        ],
+        AnalysisCategory.DATA_USAGE: [
+            "données",
+            "confidentialité",
+            "collecter",
+            "partager",
+            "stocker",
+            "informations personnelles",
+        ],
+        AnalysisCategory.RESTRICTIONS: [
+            "interdit",
+            "ne peut pas",
+            "limitation",
+            "responsabilité",
+            "garantie",
+        ],
+    },
+    SupportedLanguage.ARABIC: {
+        AnalysisCategory.PAYMENTS: [
+            "دفع",
+            "المدفوعات",
+            "رسوم",
+            "سعر",
+            "استرداد",
+            "فاتورة",
+        ],
+        AnalysisCategory.OBLIGATIONS: [
+            "يجب",
+            "يلتزم",
+            "التزام",
+            "مسؤول",
+            "مطلوب",
+        ],
+        AnalysisCategory.DEADLINES: [
+    "مهلة",
+    "أيام",
+    "يوم",
+    "أشهر",
+    "قبل",
+    "بعد",
+    "موعد",
+    "خلال",
+    "يوماً",
+],
+        AnalysisCategory.AUTOMATIC_RENEWALS: [
+            "تجديد",
+            "يتجدد",
+            "تلقائيا",
+            "تلقائيًا",
+            "اشتراك",
+        ],
+        AnalysisCategory.CANCELLATION: [
+    "إلغاء",
+    "إلغائه",
+    "يتم إلغاؤه",
+    "يتم إلغائه",
+    "إلغاء الاتفاق",
+    "إنهاء",
+    "ينتهي",
+],
+        AnalysisCategory.DATA_USAGE: [
+            "البيانات",
+            "الخصوصية",
+            "يجمع",
+            "مشاركة",
+            "تخزين",
+            "المعلومات الشخصية",
+        ],
+        AnalysisCategory.RESTRICTIONS: [
+            "ممنوع",
+            "لا يجوز",
+            "قيود",
+            "مسؤولية",
+            "ضمان",
+        ],
+    },
+}
+
+
+def get_localized_signals(
+    category: AnalysisCategory,
+    language: SupportedLanguage,
+) -> list[str]:
+    return LOCALIZED_SIGNALS.get(language, {}).get(category, [])
+
+
 def get_localized_explanation(
     category: AnalysisCategory,
     language: SupportedLanguage,
@@ -43,7 +169,8 @@ def get_localized_explanation(
         if has_evidence:
             return (
                 f"Cet accord contient des informations liées à {label}. "
-                "Consultez la ou les clauses associées pour les conditions exactes."
+                "Consultez les clauses associées pour connaître les "
+                "conditions exactes."
             )
 
         return (

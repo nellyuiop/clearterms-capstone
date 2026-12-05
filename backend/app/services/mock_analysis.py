@@ -6,7 +6,10 @@ from app.models.analysis import (
     SummaryItem,
 )
 from app.services.analysis_concepts import AGREEMENT_CONCEPTS
-from app.services.analysis_localization import get_localized_explanation
+from app.services.analysis_localization import (
+    get_localized_explanation,
+    get_localized_signals,
+)
 from app.services.analysis_validation import validate_analysis
 
 
@@ -21,12 +24,17 @@ def analyze_clauses(
     for category, concept in AGREEMENT_CONCEPTS.items():
         evidence_clause_ids = []
 
+        signals = [
+            *concept["signals"],
+            *get_localized_signals(category, language),
+        ]
+
         for clause in clauses:
             clause_text = clause.text.casefold()
 
             if any(
                 signal.casefold() in clause_text
-                for signal in concept["signals"]
+                for signal in signals
             ):
                 evidence_clause_ids.append(clause.clause_id)
 
