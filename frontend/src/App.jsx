@@ -223,26 +223,62 @@ export default function App() {
         )}
 
         {submissionResult && (
-          <p className="feedback feedback--success" role="status">
-            Language detected:{" "}
-            <strong>{languageNames[submissionResult.detected_language]}</strong>
-            . Accepted {submissionResult.character_count} characters and created{" "}
-            {submissionResult.clause_count} traceable clauses.
-          </p>
+          <section
+            className="analysis-results"
+            aria-labelledby="analysis-heading"
+          >
+            <div className="feedback feedback--success">
+              <strong>
+                Language detected:{" "}
+                {languageNames[submissionResult.detected_language]}
+              </strong>
+              . Accepted {submissionResult.character_count} characters across{" "}
+              {submissionResult.clause_count} clauses.
+            </div>
+
+            <h2 id="analysis-heading">Agreement analysis</h2>
+
+            <div className="analysis-grid">
+              {submissionResult.analysis.summary_items.map((item) => (
+                <article className="analysis-card" key={item.category}>
+                  <div className="analysis-card__header">
+                    <h3>{item.category.replaceAll("_", " ")}</h3>
+
+                    <span className="certainty">
+                      {item.certainty.replaceAll("_", " ")}
+                    </span>
+                  </div>
+
+                  <p>{item.explanation}</p>
+
+                  {item.evidence_clause_ids.length > 0 ? (
+                    <div className="evidence">
+                      <strong>Supporting clause(s)</strong>
+
+                      {item.evidence_clause_ids.map((clauseId) => {
+                        const clause = submissionResult.analysis.clauses.find(
+                          (candidate) => candidate.clause_id === clauseId,
+                        );
+
+                        return (
+                          <blockquote key={clauseId}>
+                            <strong>{clauseId}</strong>
+                            <br />
+                            {clause?.text}
+                          </blockquote>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="no-evidence">
+                      No clear supporting clause was found.
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
         )}
-      </section>
-
-      <section aria-labelledby="categories-heading">
-        <h2 id="categories-heading">Planned agreement summary</h2>
-
-        <div className="category-grid">
-          {categories.map((category) => (
-            <article className="category-card" key={category}>
-              <span aria-hidden="true">✓</span>
-              <h3>{category}</h3>
-            </article>
-          ))}
-        </div>
       </section>
 
       <p className="notice">
