@@ -38,7 +38,7 @@ ClearTerms provides informational explanations only. It does not provide legal a
 
 - Scanned documents requiring OCR are not supported.
 - Version comparison currently accepts two pasted text versions. Uploaded-file comparison is not implemented.
-- The current analyzer is deterministic and local. It uses predefined multilingual signals and does not require an external AI API key.
+  -The current analyzer is deterministic and rule-based. It runs inside the ClearTerms backend using predefined multilingual signals and does not require an external AI API key.
 - User accounts and saved agreement history are not implemented.
 - The application does not provide legal advice.
 
@@ -349,3 +349,9 @@ The analysis provider interface is structured so that an external provider could
 ## Disclaimer
 
 ClearTerms provides informational agreement explanations only. It does not replace a qualified lawyer and does not provide legal advice.
+
+## ## Live deployment
+
+- Frontend: https://clearterms-frontend-ztfv.onrender.com
+- Backend API: https://clearterms-api.onrender.com
+- API documentation: https://clearterms-api.onrender.com/docs
