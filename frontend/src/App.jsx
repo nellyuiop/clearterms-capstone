@@ -43,7 +43,13 @@ function Evidence({ item, clauses }) {
   );
 }
 
-function AnalysisResults({ result, sourceLabel }) {
+function AnalysisResults({
+  result,
+  sourceLabel,
+  onDownload,
+  onPrint,
+  onReset,
+}) {
   const analysis = result?.analysis;
   if (!analysis) return null;
 
@@ -62,7 +68,19 @@ function AnalysisResults({ result, sourceLabel }) {
             topic to inspect the exact clause behind it.
           </p>
         </div>
-        <span className="analysis-status">Ready to review</span>
+        <div className="results-actions">
+          <button type="button" onClick={onDownload}>
+            Download
+          </button>
+
+          <button type="button" onClick={onPrint}>
+            Print
+          </button>
+
+          <button type="button" className="secondary-action" onClick={onReset}>
+            Start over
+          </button>
+        </div>
       </div>
 
       <div className="overview-grid">
@@ -178,7 +196,67 @@ export default function App() {
       setIsSubmitting(false);
     }
   }
+  function getActiveResult() {
+    return submissionResult ?? uploadResult;
+  }
 
+  function downloadAnalysis() {
+    const result = getActiveResult();
+    const analysis = result?.analysis;
+
+    if (!analysis) return;
+
+    const content = [
+      "ClearTerms Agreement Explanation",
+      "",
+      `Language: ${languageNames[analysis.language] ?? analysis.language}`,
+      `Clauses analyzed: ${analysis.clauses.length}`,
+      "",
+      "TOPIC FINDINGS",
+      "",
+      ...analysis.summary_items.flatMap((item) => [
+        labelFor(item.category),
+        `Status: ${labelFor(item.certainty)}`,
+        item.explanation,
+        `Supporting clauses: ${
+          item.evidence_clause_ids.length
+            ? item.evidence_clause_ids.join(", ")
+            : "No clear supporting clause"
+        }`,
+        "",
+      ]),
+    ].join("\n");
+
+    const blob = new Blob([content], {
+      type: "text/plain;charset=utf-8",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "clearterms-explanation.txt";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  }
+
+  function printAnalysis() {
+    window.print();
+  }
+
+  function resetAnalysis() {
+    setSelectedFile(null);
+    setUploadResult(null);
+    setUploadError("");
+    setAgreementText("");
+    setSubmissionResult(null);
+    setSubmissionError("");
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
   const activeResult = submissionResult ?? uploadResult;
   const sourceLabel = submissionResult
     ? "Pasted text"
@@ -316,11 +394,15 @@ export default function App() {
           </form>
         </div>
       </section>
-
       {activeResult?.analysis && (
-        <AnalysisResults result={activeResult} sourceLabel={sourceLabel} />
+        <AnalysisResults
+          result={activeResult}
+          sourceLabel={sourceLabel}
+          onDownload={downloadAnalysis}
+          onPrint={printAnalysis}
+          onReset={resetAnalysis}
+        />
       )}
-
       <p className="notice">
         ClearTerms explains agreement content for information only. It does not
         provide legal advice.
