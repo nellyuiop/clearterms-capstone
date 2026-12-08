@@ -24,7 +24,7 @@ from app.services.mock_analysis import analyze_clauses
 router = APIRouter(prefix="/agreements", tags=["agreements"])
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
-MAX_TEXT_LENGTH = 200_000
+MAX_TEXT_LENGTH = 400_000
 
 
 @router.post("/text", response_model=TextSubmissionResponse)
@@ -105,7 +105,7 @@ async def upload_agreement(
     if len(extracted_text) > MAX_TEXT_LENGTH:
         raise HTTPException(
             status_code=413,
-            detail="The extracted document text exceeds 200,000 characters.",
+            detail="The extracted document text exceeds 400,000 characters.",
         )
 
     try:
