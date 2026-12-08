@@ -61,3 +61,29 @@ export async function uploadAgreement(file) {
 
   return data;
 }
+export async function compareAgreements(originalText, revisedText) {
+  const response = await fetch(`${apiBaseUrl}/agreements/compare`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      original_text: originalText,
+      revised_text: revisedText,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const message =
+      typeof data.detail === "string"
+        ? data.detail
+        : "The agreement versions could not be compared.";
+
+    throw new Error(message);
+  }
+
+  return data;
+}

@@ -1,7 +1,7 @@
 from enum import StrEnum
 
 from pydantic import BaseModel, Field
-
+from typing import Literal
 
 class SupportedLanguage(StrEnum):
     ENGLISH = "en"
@@ -46,4 +46,14 @@ class AgreementAnalysis(BaseModel):
     language: SupportedLanguage
     clauses: list[Clause]
     summary_items: list[SummaryItem]
+class ClauseChange(BaseModel):
+    change_type: Literal["added", "removed", "modified"]
+    old_clause: Clause | None = None
+    new_clause: Clause | None = None
 
+
+class AgreementComparison(BaseModel):
+    changes: list[ClauseChange]
+    added_count: int = Field(ge=0)
+    removed_count: int = Field(ge=0)
+    modified_count: int = Field(ge=0)

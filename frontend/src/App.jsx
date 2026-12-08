@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-
-import { getHealth, submitTextAgreement, uploadAgreement } from "./api.js";
-
+import {
+  compareAgreements,
+  getHealth,
+  submitTextAgreement,
+  uploadAgreement,
+} from "./api.js";
 const languageNames = { en: "English", fr: "French", ar: "Arabic" };
 
 const categoryLabels = {
@@ -140,7 +143,11 @@ export default function App() {
   const [submissionResult, setSubmissionResult] = useState(null);
   const [submissionError, setSubmissionError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const [originalVersion, setOriginalVersion] = useState("");
+  const [revisedVersion, setRevisedVersion] = useState("");
+  const [comparisonResult, setComparisonResult] = useState(null);
+  const [comparisonError, setComparisonError] = useState("");
+  const [isComparing, setIsComparing] = useState(false);
   useEffect(() => {
     let active = true;
     getHealth()
@@ -194,6 +201,25 @@ export default function App() {
       );
     } finally {
       setIsSubmitting(false);
+    }
+  }
+  async function handleCompareSubmit(event) {
+    event.preventDefault();
+
+    setIsComparing(true);
+    setComparisonResult(null);
+    setComparisonError("");
+
+    try {
+      const result = await compareAgreements(originalVersion, revisedVersion);
+
+      setComparisonResult(result);
+    } catch (error) {
+      setComparisonError(
+        error.message || "The agreement versions could not be compared.",
+      );
+    } finally {
+      setIsComparing(false);
     }
   }
   function getActiveResult() {
@@ -393,6 +419,102 @@ export default function App() {
             )}
           </form>
         </div>
+      </section>
+      <section
+        className="comparison-section"
+        aria-labelledby="comparison-heading"
+      >
+        <div className="section-heading">
+          <p className="section-kicker">Compare versions</p>
+          <h2 id="comparison-heading">See what changed</h2>
+          <p className="section-description">
+            Paste two versions of an agreement to identify added, removed, and
+            modified clauses.
+          </p>
+        </div>
+
+        <form className="comparison-form" onSubmit={handleCompareSubmit}>
+          <div className="comparison-inputs">
+            <label>
+              Original version
+              <textarea
+                value={originalVersion}
+                onChange={(event) => setOriginalVersion(event.target.value)}
+                minLength={50}
+                maxLength={400000}
+                placeholder="Paste the original agreement version…"
+                required
+              />
+            </label>
+
+            <label>
+              Revised version
+              <textarea
+                value={revisedVersion}
+                onChange={(event) => setRevisedVersion(event.target.value)}
+                minLength={50}
+                maxLength={400000}
+                placeholder="Paste the revised agreement version…"
+                required
+              />
+            </label>
+          </div>
+
+          <button
+            className="primary-button"
+            type="submit"
+            disabled={
+              isComparing ||
+              originalVersion.trim().length < 50 ||
+              revisedVersion.trim().length < 50
+            }
+          >
+            {isComparing ? "Comparing…" : "Compare versions"}
+          </button>
+        </form>
+
+        {comparisonError && (
+          <p className="feedback feedback--error" role="alert">
+            {comparisonError}
+          </p>
+        )}
+
+        {comparisonResult && (
+          <div className="comparison-results">
+            <div className="comparison-summary">
+              <strong>{comparisonResult.modified_count} modified</strong>
+              <strong>{comparisonResult.added_count} added</strong>
+              <strong>{comparisonResult.removed_count} removed</strong>
+            </div>
+
+            {comparisonResult.changes.map((change, index) => (
+              <article
+                className="change-card"
+                key={`${change.change_type}-${index}`}
+              >
+                <span
+                  className={`change-badge change-badge--${change.change_type}`}
+                >
+                  {change.change_type}
+                </span>
+
+                {change.old_clause && (
+                  <div>
+                    <strong>Original</strong>
+                    <p>{change.old_clause.text}</p>
+                  </div>
+                )}
+
+                {change.new_clause && (
+                  <div>
+                    <strong>Revised</strong>
+                    <p>{change.new_clause.text}</p>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
       </section>
       {activeResult?.analysis && (
         <AnalysisResults

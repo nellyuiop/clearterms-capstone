@@ -12,7 +12,7 @@ from app.models.analysis import (
 class TextSubmissionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    text: str = Field(min_length=50, max_length=200_000)
+    text: str = Field(min_length=50, max_length=400_000)
 
 
 class TextSubmissionResponse(BaseModel):
@@ -33,3 +33,12 @@ class DocumentSubmissionResponse(BaseModel):
     clause_count: int = Field(ge=1)
     clauses: list[Clause]
     analysis: AgreementAnalysis
+class AgreementComparisonRequest(BaseModel):
+    original_text: str = Field(
+        min_length=50,
+        max_length=400_000,
+    )
+    revised_text: str = Field(
+        min_length=50,
+        max_length=400_000,
+    )

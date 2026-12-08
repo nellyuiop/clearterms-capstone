@@ -6,6 +6,7 @@ from app.models.submission import (
     DocumentSubmissionResponse,
     TextSubmissionRequest,
     TextSubmissionResponse,
+    AgreementComparisonRequest,
 )
 from app.services.analysis_validation import validate_analysis
 from app.services.clause_segmentation import segment_clauses
@@ -19,7 +20,8 @@ from app.services.language_detection import (
     detect_supported_language,
 )
 from app.services.mock_analysis import analyze_clauses
-
+from app.models.analysis import AgreementComparison
+from app.services.agreement_comparison import compare_agreements
 
 router = APIRouter(prefix="/agreements", tags=["agreements"])
 
@@ -50,7 +52,14 @@ def submit_text_agreement(
         clauses=clauses,
         analysis=analysis,
     )
-
+@router.post("/compare", response_model=AgreementComparison)
+def compare_agreement_versions(
+    comparison: AgreementComparisonRequest,
+) -> AgreementComparison:
+    return compare_agreements(
+        comparison.original_text,
+        comparison.revised_text,
+    )
 
 @router.post("/upload", response_model=DocumentSubmissionResponse)
 async def upload_agreement(
